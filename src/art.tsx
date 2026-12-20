@@ -23,17 +23,17 @@ return <><svg className="sky" width="100%" height="100%" aria-hidden>
 <path fill="#a5c8ec" d="M0 345Q320 310 699 390H0M850 390Q1300 310 1500 350V390"/>
 {[30,91,345,1160,1380,1450,1510].map((x,i)=><use key={x} href="#fir" color="#0b2949" transform={`translate(${x} ${360-[345,210,120,100,170,295,390][i]}) scale(${[345,210,120,100,170,295,390][i]/95})`}/>)}
 </svg></>}
-export const names=['Тимофей','Елена','Анастасия','Александр','Ангелина','Наташа (бабуля)','Юля','Марат','Дима','Андрей']
+const icons=['❄','✧','❅','★','✦','❄','✧','❅','★','✦']
 export function Wheel({target}:{target:number}){
-return <svg className="wheel" viewBox="-270 -283 540 553" aria-label="Колесо с именами участников">
+return <svg className="wheel" viewBox="-270 -283 540 553" aria-label="Колесо сюрпризов">
 <defs>
 <linearGradient id="gold" x2="0" y2="1">{['#fff2a1','#c58332','#ffda7e','#a3531a','#ffdf89'].map((c,i)=><stop key={i} offset={i/4} stopColor={c}/>)}</linearGradient>
 <radialGradient id="shade"><stop stopColor="#000" stopOpacity=".4"/><stop offset=".55" stopColor="#fff" stopOpacity=".04"/><stop offset="1" stopColor="#310a12" stopOpacity=".26"/></radialGradient>
 <radialGradient id="lamp"><stop stopColor="#fff"/><stop offset=".31" stopColor="#fff8b6"/><stop offset=".36" stopColor="#ffbf42" stopOpacity=".8"/><stop offset="1" stopColor="#ffad28" stopOpacity="0"/></radialGradient></defs>
 <circle r="259" fill="url(#gold)"/><circle r="251" fill="#6a2520" stroke="#ffdfa1" strokeWidth="2"/>
 <g style={{transform:'rotate('+(target<0?0:2160-36*target)+'deg)',transition:'transform 5s cubic-bezier(.12,.62,.11,1)'}}>
-{names.map((n,i)=><g key={n} transform={'rotate('+i*36+')'}><path d="M0 0L-69.84 -214.94A226 226 0 0 1 69.84 -214.94Z" fill={i%2?'#007363':'#cf283a'} stroke="#ffcf82" strokeWidth="2"/>
-<text transform="rotate(-90)" x="138" y="6" textAnchor="middle" fill="#fff9dc" fontSize={i===5?14:19} fontWeight="bold">{n}</text><text y="-202" textAnchor="middle" fill="#ffdb8d" fontSize="18">✦</text></g>)}
+{icons.map((n,i)=><g key={n} transform={'rotate('+i*36+')'}><path d="M0 0L-69.84 -214.94A226 226 0 0 1 69.84 -214.94Z" fill={i%2?'#007363':'#cf283a'} stroke="#ffcf82" strokeWidth="2"/>
+<text x="0" y="-112" textAnchor="middle" fill="#fff9dc" fontSize="51" fontWeight="bold">{n}</text><text y="-202" textAnchor="middle" fill="#ffdb8d" fontSize="18">✦</text></g>)}
 <circle r="225" fill="url(#shade)" stroke="url(#gold)" strokeWidth="7"/>
 </g>
 {seq(40).map(i=><circle key={i} transform={'rotate('+i*9+')'} style={{animationDelay:(-i*.115)+"s"}} className="twinkle" cy="-239" r="16" fill="url(#lamp)"/>)}
