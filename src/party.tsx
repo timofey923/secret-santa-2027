@@ -9,7 +9,7 @@ export async function request(data:object){
  }catch{return {error:'Нет связи. Проверь интернет и повтори попытку.'}}
 }
 export function Host({close}:{close:()=>void}){
- const [pin,save]=useState(''),[counts,set]=useState({drawn:0,checked:0,total:10}),[busy,wait]=useState(false),[message,say]=useState(''),[result,display]=useState('')
+ const [pin,save]=useState(''),[counts,set]=useState({drawn:0,checked:0,total:11}),[busy,wait]=useState(false),[message,say]=useState(''),[result,display]=useState('')
  async function load(secret:string,code?:string){
  wait(true);say('');display('')
  if(code){
@@ -26,7 +26,7 @@ export function Host({close}:{close:()=>void}){
  {!pin?<form onSubmit={e=>{e.preventDefault();load(String(new FormData(e.currentTarget).get('pin')))}}><p>Введи PIN ведущего</p><input type="password" aria-label="PIN ведущего" autoComplete="off" name="pin" inputMode="numeric" pattern="[0-9]{4}" required maxLength={4}/><button className="cta" disabled={busy}>Войти</button></form>:<>
  <p>В игре {counts.drawn} из {counts.total} · Проверено {counts.checked}</p>
  <form onSubmit={e=>{e.preventDefault();const f=e.currentTarget;load(pin,String(new FormData(f).get('code')));f.reset()}}>
- <input name="code" inputMode="numeric" pattern="([1-9]|10)" required maxLength={2} placeholder="№ 1–10" aria-label="Номер подарка" autoComplete="off"/>
+ <input name="code" inputMode="numeric" pattern="([1-9]|1[01])" required maxLength={2} placeholder="№ 1–11" aria-label="Номер подарка" autoComplete="off"/>
  <button className="cta" disabled={busy}>Кому вручить?</button></form>
  <p role="alert">{message}</p>
  {result&&<button className="pair" onClick={()=>display('')}>{result} · Скрыть</button>}
