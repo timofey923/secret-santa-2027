@@ -25,11 +25,17 @@ export default function Page(){
  const a=audio.current;if(!a||!sound)return
  const o=a.createOscillator(),v=a.createGain(),t=a.currentTime+delay;o.frequency.value=freq;o.connect(v);v.connect(a.destination);v.gain.setValueAtTime(.055,t);v.gain.exponentialRampToValueAtTime(.0001,t+.55);o.start(t);o.stop(t+.6)
  }
- async function send(e:React.FormEvent<HTMLFormElement>){
- e.preventDefault();const pin=new FormData(e.currentTarget).get('pin'),seq=++epoch.current
+ async function send(){
+ const seq=++epoch.current
+ let device:string
+ try{
+  const key='santa-device-v11'
+  device=localStorage.getItem(key)||Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('')
+  localStorage.setItem(key,device)
+ }catch{fail('Открой сайт в обычном браузере и разреши хранение данных');return}
  try{if(sound){audio.current??=new AudioContext();audio.current.resume()}}catch{}
  wait(true);fail('')
- const data=await request({id:names.indexOf(person),pin,action:'draw'})
+ const data=await request({id:names.indexOf(person),device,action:'draw'})
  if(seq!==epoch.current)return
  if(data.error||!data.recipient){fail(data.error||'Открой ссылку заново');wait(false);return}
  show('')
@@ -42,11 +48,11 @@ export default function Page(){
  <p>Выбери своё имя, чтобы узнать, кому ты даришь подарок.</p>
  <div className="controls">
  <label><UserRound/><select aria-label="Твоё имя" value={person} disabled={busy} onChange={e=>{who(e.target.value);fail('')}}><option value="" disabled>Выбери своё имя</option>{names.map(n=><option key={n}>{n}</option>)}</select><ChevronDown/></label>
- <button className="cta" disabled={busy||!!mode} onClick={()=>{if(!person){fail('Сначала выбери своё имя');document.querySelector('select')?.focus();return}fail('');show('pin')}}><Gift/>{busy?target>=0?'Колесо крутится…':'Подождите…':'Крутить колесо'}</button>
- <aside aria-live="polite">{!mode&&error||<><LockKeyhole size={16}/>Повторный вход по тому же PIN</>}</aside>
+ <button className="cta" disabled={busy||!!mode} onClick={()=>{if(!person){fail('Сначала выбери своё имя');document.querySelector('select')?.focus();return}void send()}}><Gift/>{busy?target>=0?'Колесо крутится…':'Подождите…':'Крутить колесо'}</button>
+ <aside aria-live="polite">{!mode&&error||<><LockKeyhole size={16}/>Повторный вход в этом браузере</>}</aside>
  </div></section>
  <div className="disc" key={person}><Wheel target={target}/></div></main>
  <footer>Создатель сайта — <strong>Тимофей</strong></footer><dialog ref={dialog} onCancel={e=>{e.preventDefault();close()}}><button className="close" disabled={busy} onClick={close} aria-label="Закрыть"><X/></button>
- {mode==='admin'?<Host close={lock}/>:mode==='help'?<><h2>Как играть</h2><p>Выбери своё имя и нажми «Крутить колесо». Придумай личный PIN из четырёх цифр и запомни его.</p><p>Колесо покажет, кому ты даришь подарок, и номер от 1 до 10. На упаковке напиши только номер, без имён и личного PIN.</p><p>Незаметно положи подарок под ёлку. Ведущий введёт номер и увидит только имя получателя. Чтобы посмотреть задание снова, выбери своё имя и введи прежний PIN. Результат не изменится.</p></>:mode==='result'?<><Burst/><Card data={card} close={lock}/></>:mode&&<form key={mode} onSubmit={send}><LockKeyhole size={32}/><h2>{person}</h2><p>Придумай личный PIN из 4 цифр. Уже играл? Введи прежний PIN.</p><input required aria-label="Личный PIN" type="password" autoComplete="off" name="pin" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} placeholder="••••"/><p role="alert">{error}</p><button className="cta" disabled={busy}>{busy?'Подождите…':'Продолжить'}</button></form>}
+ {mode==='admin'?<Host close={lock}/>:mode==='help'?<><h2>Как играть</h2><p>Выбери своё имя и нажми «Крутить колесо». У каждого свой браузер. Перед прокруткой проверь имя.</p><p>Колесо покажет, кому ты даришь подарок, и номер от 1 до 10. На упаковке напиши только номер, без имён.</p><p>Незаметно положи подарок под ёлку. Ведущий введёт номер и увидит только имя получателя. Чтобы посмотреть задание снова, открой эту же ссылку в том же браузере и выбери своё имя. Результат не изменится.</p></>:mode==='result'?<><Burst/><Card data={card} close={lock}/></>:null}
  </dialog></>
 }
