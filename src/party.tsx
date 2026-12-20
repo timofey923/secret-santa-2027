@@ -27,10 +27,10 @@ export function Host({close}:{close:()=>void}){
  <p>В игре {people.filter(x=>x.status!=='Ожидание').length} из {people.length} · Принято {people.filter(x=>x.status==='Принят').length}</p>
  <form onSubmit={e=>{e.preventDefault();const f=e.currentTarget;load(pin,String(new FormData(f).get('code')));f.reset()}}>
  <input name="code" inputMode="numeric" pattern="[1-9][0-9]{3}" required maxLength={4} placeholder="0000" aria-label="Код подарка"/>
- <button className="cta" disabled={busy}>Кому вручить?</button></form>
+ <button className="cta" disabled={busy}>Проверить код</button></form>
  <p role="alert">{message}</p>
  {result&&<button className="pair" onClick={()=>display('')}>{result} · Скрыть</button>}
- <p>Введи код с упаковки. Имя получателя увидишь только ты.</p>
+ <p>Вручай по имени на упаковке. Если нужна проверка, введи код с записки внутри. Не показывай экран другим.</p>
  {people.map(p=><div className="person" key={p.name}><strong>{p.name}</strong><span>{p.status}</span></div>)}
  <button className="update" disabled={busy} onClick={()=>load(pin)}><RefreshCw size={17}/> Обновить статусы</button>
  <button className="cta" onClick={close}>Выйти</button></>}
@@ -38,7 +38,7 @@ export function Host({close}:{close:()=>void}){
 }
 export function Card({data,close}:{data:{recipient:string,ticket:number},close:()=>void}){
  return <><Gift size={36}/><p>Твой подарок получит</p><h2>{data.recipient}</h2>
- <div className="ticket">КОД ПОДАРКА<strong>{data.ticket}</strong>На упаковке напиши только эти четыре цифры. Без имени.</div>
- <div className="reveal">Личный PIN сохрани в секрете. Подарок передай ведущему.</div>
+ <div className="ticket">КОД ПОДАРКА<strong>{data.ticket}</strong>Напиши код на записке и положи её внутрь подарка.</div>
+ <div className="reveal">На упаковке напиши имя получателя. Своё имя и личный PIN не указывай.</div>
  <button className="cta" onClick={close}>Скрыть и выйти</button></>
 }
