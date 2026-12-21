@@ -1,12 +1,34 @@
 import {useState} from 'react'
 import {LockKeyhole,RefreshCw,Gift} from 'lucide-react'
-export async function request(data:object){
+const direct='https://santa-family-27-snow84.balmywand2048.chatgpt.site/api/draw'
+const reserve=''
+async function post(url:string,body:string,ms:number,simple=false){
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),ms)
  try{
- const r=await fetch('https://santa-family-27-snow84.balmywand2048.chatgpt.site/api/draw',{signal:AbortSignal.timeout(15000),method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify(data)})
- const payload=await r.json()
- if(!r.ok||!payload||typeof payload!=='object')throw Error()
- return payload
- }catch{return {error:'Нет связи. Проверь интернет и повтори попытку.'}}
+  const r=await fetch(url,{signal:controller.signal,method:'POST',headers:{'Content-Type':simple?'text/plain':'application/json'},cache:'no-store',credentials:'omit',referrerPolicy:'origin',body})
+  if(!r.ok)throw Error('HTTP '+r.status)
+  const payload=await r.json()
+  if(!payload||typeof payload!=='object'||!('ready' in payload||'error' in payload||'recipient' in payload||'total' in payload||'to' in payload))throw Error('invalid')
+  return payload
+ }finally{clearTimeout(timer)}
+}
+export async function request(data:{action:string,[key:string]:unknown}){
+ const body=JSON.stringify(data)
+ const urls=reserve?[direct,reserve]:[direct,direct]
+ for(const [i,url] of urls.entries()){
+  try{return await post(url,body,i?12000:6500,i===0)}
+  catch{
+   if(data.action==='panel'||data.action==='open')break
+  }
+ }
+ return {error:'Сервер игры недоступен. Переключись между Wi-Fi и мобильной сетью и повтори в этом же браузере.'}
+}
+export async function checkConnection(){
+ const probe=JSON.stringify({action:'check'})
+ const test=async(url:string)=>{try{return (await post(url,probe,9000,url===direct)).ready===true}catch{return false}}
+ const [main,backup]=await Promise.all([test(direct),reserve?test(reserve):false])
+ return (main?'Основной сервер доступен':'Нет ответа от основного сервера')+(reserve?(backup?' · Резервный доступен':' · Резервный недоступен'):'')
 }
 export function Host({close}:{close:()=>void}){
  const [pin,save]=useState(''),[counts,set]=useState({drawn:0,checked:0,total:11}),[busy,wait]=useState(false),[message,say]=useState(''),[result,display]=useState('')
@@ -41,3 +63,4 @@ export function Card({data,close}:{data:{recipient:string,ticket:number},close:(
  <div className="reveal">Не указывай имена. Незаметно положи подарок под ёлку.</div>
  <button className="cta" onClick={close}>Скрыть и выйти</button></>
 }
+

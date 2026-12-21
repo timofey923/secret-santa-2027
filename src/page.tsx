@@ -3,8 +3,10 @@ import {useState,useEffect,useRef} from 'react'
 import {Snow,Wheel,names} from './art'
 import {Gift,CircleHelp,LockKeyhole,X,Snowflake,Volume2,VolumeX,UserRound,ChevronDown} from 'lucide-react'
 import {Music,Flakes,Burst} from './holiday'
-import {Host,Card,request} from './party'
+import {Host,Card,request,checkConnection} from './party'
 export default function Page(){
+ const [network,report]=useState('')
+ useEffect(()=>{if(new URLSearchParams(location.search).has('check')){report('Проверяем связь…');checkConnection().then(report)}},[])
  const [card,store]=useState<any>(null),[person,who]=useState('')
  const [target,spin]=useState(-1),[mode,show]=useState(''),[error,fail]=useState(''),[busy,wait]=useState(false),[sound,toggle]=useState(true)
  const dialog=useRef<HTMLDialogElement>(null),audio=useRef<AudioContext|null>(null),epoch=useRef(0)
@@ -49,10 +51,11 @@ export default function Page(){
  <div className="controls">
  <label><UserRound/><select aria-label="Твоё имя" value={person} disabled={busy} onChange={e=>{who(e.target.value);fail('')}}><option value="" disabled>Выбери своё имя</option>{names.map(n=><option key={n}>{n}</option>)}</select><ChevronDown/></label>
  <button className="cta" disabled={busy||!!mode} onClick={()=>{if(!person){fail('Сначала выбери своё имя');document.querySelector('select')?.focus();return}void send()}}><Gift/>{busy?target>=0?'Колесо крутится…':'Подождите…':'Крутить колесо'}</button>
- <aside aria-live="polite">{!mode&&error||<><LockKeyhole size={16}/>Повторный вход в этом браузере</>}</aside>
+ <aside style={{height:"auto",lineHeight:1.35}} aria-live="polite">{!mode&&error||network||<><LockKeyhole size={16}/>Повторный вход в этом браузере</>}</aside>
  </div></section>
  <div className="disc" key={person}><Wheel target={target}/></div></main>
  <footer>Создатель сайта — <strong>Тимофей</strong></footer><dialog ref={dialog} onCancel={e=>{e.preventDefault();close()}}><button className="close" disabled={busy} onClick={close} aria-label="Закрыть"><X/></button>
  {mode==='admin'?<Host close={lock}/>:mode==='help'?<><h2>Как играть</h2><p>Выбери своё имя и нажми «Крутить колесо». У каждого свой браузер. Перед прокруткой проверь имя.</p><p>Колесо покажет, кому ты даришь подарок, и номер от 1 до 11. На упаковке напиши только номер, без имён.</p><p>Незаметно положи подарок под ёлку. Ведущий введёт номер и увидит только имя получателя. Чтобы посмотреть задание снова, открой эту же ссылку в том же браузере и выбери своё имя. Результат не изменится.</p></>:mode==='result'?<><Burst/><Card data={card} close={lock}/></>:null}
  </dialog></>
 }
+
