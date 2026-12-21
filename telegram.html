@@ -1,0 +1,24 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Тайный Санта · Подключить Telegram</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at bottom,#226078,#071833 85%);color:#fff8e2;font:17px/1.5 system-ui;text-align:center;padding:18px}main{max-width:420px;padding:32px 22px;border:1px solid #fff4;border-radius:30px;background:#0b2249aa}h1{font: bold 34px Georgia;margin:12px}small,a{color:#ffdc91}button,textarea{width:100%;border:0;border-radius:16px;padding:14px;font:inherit}button{background:#ce2539;color:white;font-weight:bold;cursor:pointer}textarea{font:14px monospace;margin:14px 0}button:disabled{opacity:.6}</style>
+<main><small>✦　СЕМЕЙНЫЙ КРУГ　✦</small><h1>Тайный Санта</h1><p>Открой эту страницу в том браузере, где крутил колесо. Твой результат сохранится и на сайте.</p>
+<button id="make">Получить код для Telegram</button><textarea id="code" readonly hidden aria-label="Личный код"></textarea><button hidden id="copy">Скопировать код</button>
+<p id="info" role="status">Код действует 5 минут. Отправь его только в личный чат с @SantaKrug27_923_bot.</p><a href="https://t.me/SantaKrug27_923_bot">Открыть бота</a> · <a href="./?check=1&v=family16">Вернуться к игре</a></main>
+<script>
+const [make,copy]=document.querySelectorAll('button'),code=document.querySelector('textarea'),info=document.querySelector('#info')
+function clearCode(){code.value='';code.hidden=copy.hidden=true;make.hidden=false}
+let timer
+window.onpagehide=clearCode
+make.onclick=async()=>{
+ make.disabled=true
+ try{
+ const device=localStorage.getItem('santa-device-v11')
+ if(!device){info.textContent='В этом браузере нет ключа игры. Скопируй ссылку на эту страницу и открой там, где крутил колесо.';return}
+ const res=await fetch('https://ihioktjirdgmqmifjsbj.supabase.co/functions/v1/santa-telegram/pair',{method:'POST',body:device,signal:AbortSignal.timeout(15000)})
+ const v=await res.text()
+ if(!res.ok||!/^SN27_[a-zA-Z0-9_-]+$/.test(v))throw Error()
+ code.value=v;code.hidden=copy.hidden=false;make.hidden=true;info.textContent='Скопируй код и отправь только боту в течение 5 минут.'
+ clearTimeout(timer);timer=setTimeout(()=>{clearCode();info.textContent='Время вышло. Получи новый код.'},300000)
+ }catch{info.textContent='Нет связи с ботом. Попробуй позже.'}finally{make.disabled=false}
+}
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(code.value);info.textContent='Код скопирован. Вставь его в личный чат с @SantaKrug27_923_bot.'}catch{code.select();info.textContent='Скопируй выделенный код вручную.'}}
+</script></html>
