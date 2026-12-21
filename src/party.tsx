@@ -1,12 +1,14 @@
 import {useState} from 'react'
 import {LockKeyhole,RefreshCw,Gift} from 'lucide-react'
 const direct='https://santa-family-27-snow84.balmywand2048.chatgpt.site/api/draw'
-const reserve=''
+const reserve='https://ihioktjirdgmqmifjsbj.supabase.co/functions/v1/family-draw'
+const publicKey='sb_publishable_6QGEBAXIj6u-4WnlERR0mw_Z8E8QeTi'
+let preferBackup=false
 async function post(url:string,body:string,ms:number,simple=false){
  const controller=new AbortController()
  const timer=setTimeout(()=>controller.abort(),ms)
  try{
-  const r=await fetch(url,{signal:controller.signal,method:'POST',headers:{'Content-Type':simple?'text/plain':'application/json'},cache:'no-store',credentials:'omit',referrerPolicy:'origin',body})
+  const r=await fetch(url,{signal:controller.signal,method:'POST',headers:url===reserve?{'Content-Type':'application/json',apikey:publicKey}:{'Content-Type':simple?'text/plain':'application/json'},cache:'no-store',credentials:'omit',referrerPolicy:'origin',body})
   if(!r.ok)throw Error('HTTP '+r.status)
   const payload=await r.json()
   if(!payload||typeof payload!=='object'||!('ready' in payload||'error' in payload||'recipient' in payload||'total' in payload||'to' in payload))throw Error('invalid')
@@ -15,20 +17,25 @@ async function post(url:string,body:string,ms:number,simple=false){
 }
 export async function request(data:{action:string,[key:string]:unknown}){
  const body=JSON.stringify(data)
- const urls=reserve?[direct,reserve]:[direct,direct]
- for(const [i,url] of urls.entries()){
-  try{return await post(url,body,i?12000:6500,i===0)}
-  catch{
-   if(data.action==='panel'||data.action==='open')break
-  }
+ const endpoints=data.action==='draw'?(preferBackup?[reserve,direct]:[direct,reserve]):[direct]
+ for(const url of endpoints){
+  try{
+   const result=await post(url,body,url===reserve?14500:endpoints.length===1?15000:5000,url===direct)
+   if(data.action==='draw')preferBackup=url===reserve
+   return result
+  }catch{}
  }
- return {error:'Сервер игры недоступен. Переключись между Wi-Fi и мобильной сетью и повтори в этом же браузере.'}
+ return {error:'Не удалось связаться с игрой. Оставь этот браузер открытым, смени Wi-Fi на мобильную сеть или наоборот и повтори.'}
 }
 export async function checkConnection(){
  const probe=JSON.stringify({action:'check'})
- const test=async(url:string)=>{try{return (await post(url,probe,9000,url===direct)).ready===true}catch{return false}}
- const [main,backup]=await Promise.all([test(direct),reserve?test(reserve):false])
- return (main?'Основной сервер доступен':'Нет ответа от основного сервера')+(reserve?(backup?' · Резервный доступен':' · Резервный недоступен'):'')
+ const test=async(url:string)=>{try{return (await post(url,probe,url===direct?5000:14000,url===direct)).ready===true}catch{return false}}
+ const [main,backup]=await Promise.all([test(direct),test(reserve)])
+ preferBackup=!main&&backup
+ if(main&&backup)return 'Игра на связи · Оба подключения работают'
+ if(backup)return 'Игра на связи через запасной сервер'
+ if(main)return 'Основной сервер доступен'
+ return 'Нет связи с игрой. Попробуй другую сеть.'
 }
 export function Host({close}:{close:()=>void}){
  const [pin,save]=useState(''),[counts,set]=useState({drawn:0,checked:0,total:11}),[busy,wait]=useState(false),[message,say]=useState(''),[result,display]=useState('')
@@ -63,4 +70,5 @@ export function Card({data,close}:{data:{recipient:string,ticket:number},close:(
  <div className="reveal">Не указывай имена. Незаметно положи подарок под ёлку.</div>
  <button className="cta" onClick={close}>Скрыть и выйти</button></>
 }
+
 
